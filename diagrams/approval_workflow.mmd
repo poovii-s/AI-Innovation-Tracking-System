@@ -1,0 +1,32 @@
+flowchart TD
+    A([Start]) --> B["Employee submits innovation"]
+    B --> C["Set status: Pending Review"]
+    C --> D["Tower Lead reviews innovation"]
+    D --> E{"Initial review decision"}
+
+    E -->|Reject| F["Set status: Rejected"]
+    F --> G["Record decision in Approval History"]
+    G --> Z([End])
+
+    E -->|Modification requested| H["Set status: Modification Requested"]
+    H --> I["Notify employee"]
+    I --> J["Employee modifies and resubmits"]
+    J --> C
+
+    E -->|Approve| K["Set status: Approved"]
+    K --> L["Record approval decision"]
+    L --> M["Assign innovation and target date"]
+    M --> N["Employee works and updates progress"]
+    N --> O["Employee submits completed work"]
+    O --> P["Set status: Pending Final Review"]
+    P --> Q["Authorized reviewer verifies completion"]
+    Q --> R{"Completion decision"}
+
+    R -->|Rework required| S["Set status: Rework Required"]
+    S --> T["Notify employee and return for changes"]
+    T --> N
+
+    R -->|Completion approved| U["Record final approval"]
+    U --> V["Set status: Completed"]
+    V --> W["Stop scheduled reminders"]
+    W --> Z

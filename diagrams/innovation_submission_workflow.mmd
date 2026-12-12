@@ -1,0 +1,17 @@
+
+flowchart TD
+    A([Start]) --> B[Employee Logs In]
+    B --> C[Employee Enters Innovation Details]
+    C --> D[Submit Innovation]
+    D --> E[System Records Submission]
+    E --> F[Tower Lead Reviews Submission]
+    F --> G{Review Decision}
+
+    G -->|Approved| H[Move to Approval and Assignment Process]
+    G -->|Rejected| I[Mark Innovation as Rejected]
+    G -->|Modification Requested| J[Return to Employee for Modification]
+    J --> K[Employee Updates Submission]
+    K --> D
+
+    H --> L([End of Submission Workflow])
+    I --> M([End])

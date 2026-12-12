@@ -1,0 +1,72 @@
+flowchart TB
+    subgraph PRESENTATION["Presentation Layer (React JS + Bootstrap)"]
+        AUTH_UI["Login & Session UI"]
+        EMP_UI["Employee Portal"]
+        LEAD_UI["Tower Lead Portal"]
+        ADMIN_UI["Admin Portal"]
+        MGMT_UI["Management Dashboard"]
+    end
+
+    subgraph API_GATEWAY["FastAPI Application Layer"]
+        AUTH_SVC["Authentication & JWT Service"]
+        RBAC_MW["RBAC Authorization Middleware"]
+        INN_SVC["Innovation Management Service"]
+        APP_SVC["Approval Workflow Service"]
+        ASG_SVC["Assignment & Extension Service"]
+        PRG_SVC["Progress Tracking Service"]
+        RPT_SVC["Reporting & Analytics Service"]
+        AUD_SVC["Audit Logging Service"]
+    end
+
+    subgraph ENGINE["Automated Follow-up Engine"]
+        SCHED["Celery Beat Scheduler"]
+        QUEUE[("Redis Task Queue")]
+        NOTIFY_SVC["Notification Dispatcher"]
+        ESC_SVC["Overdue Escalation Service"]
+    end
+
+    subgraph DATA["Data & External Integration Layer"]
+        ORM["SQLAlchemy ORM"]
+        DB[("Microsoft SQL Server")]
+        WA["WhatsApp Business Cloud API"]
+        EMAIL["SMTP / Email Service"]
+        VOICE["Voice Telephony API"]
+        AI["Claude API / OpenAI API"]
+    end
+
+    AUTH_UI --> AUTH_SVC
+    EMP_UI --> RBAC_MW
+    LEAD_UI --> RBAC_MW
+    ADMIN_UI --> RBAC_MW
+    MGMT_UI --> RBAC_MW
+
+    RBAC_MW --> INN_SVC
+    RBAC_MW --> APP_SVC
+    RBAC_MW --> ASG_SVC
+    RBAC_MW --> PRG_SVC
+    RBAC_MW --> RPT_SVC
+
+    INN_SVC --> ORM
+    APP_SVC --> ORM
+    ASG_SVC --> ORM
+    PRG_SVC --> ORM
+    RPT_SVC --> ORM
+    AUD_SVC --> ORM
+    ORM --> DB
+
+    INN_SVC --> AUD_SVC
+    APP_SVC --> AUD_SVC
+    ASG_SVC --> AUD_SVC
+    PRG_SVC --> AUD_SVC
+
+    ASG_SVC --> QUEUE
+    SCHED --> QUEUE
+    QUEUE --> NOTIFY_SVC
+    QUEUE --> ESC_SVC
+    NOTIFY_SVC --> DB
+    ESC_SVC --> DB
+
+    NOTIFY_SVC --> WA
+    NOTIFY_SVC --> EMAIL
+    NOTIFY_SVC --> VOICE
+    INN_SVC -. "Optional summary" .-> AI

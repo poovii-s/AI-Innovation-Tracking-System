@@ -1,0 +1,60 @@
+flowchart TD
+    A([Start]) --> B["Employee Login"]
+    B --> C["Submit Innovation Idea"]
+    C --> D["Tower Lead Reviews Idea"]
+
+    D --> E{"Approval Decision"}
+
+    E -->|Rejected| F["Notify Employee"]
+    F --> Z([End])
+
+    E -->|Modification Required| G["Request Modifications"]
+    G --> H["Employee Updates Idea"]
+    H --> D
+
+    E -->|Approved| I["Assign Innovation to Employee or Team"]
+    I --> J["Set Target Completion Date"]
+    J --> K["Send Assignment Confirmation"]
+    K --> L["Employee Starts Implementation"]
+
+    L --> M["Update Progress"]
+    M --> N["Monitor Progress and Target Date"]
+
+    N --> O{"Employee Reports Work Completed?"}
+
+    O -->|Yes| P["Employee Submits Completion for Review"]
+    P --> Q["Manager Final Review"]
+    Q --> R{"Final Review Decision"}
+
+    R -->|Changes Required| S["Request Further Changes"]
+    S --> L
+
+    R -->|Approved| T["Mark Innovation as Completed"]
+    T --> U["Stop All Scheduled Reminders"]
+    U --> V["Update Management Reports"]
+    V --> Z
+
+    O -->|No| W{"Deadline Extension Requested?"}
+
+    W -->|Yes| X["Submit Deadline Extension Request"]
+    X --> Y["Authorized Reviewer Reviews Request"]
+    Y --> AA{"Extension Approved?"}
+    AA -->|Yes| AB["Update Target Completion Date"]
+    AB --> N
+    AA -->|No| AC["Record Rejection and Keep Existing Deadline"]
+    AC --> N
+
+    W -->|No| AD["Run Scheduled Follow-up Check"]
+    AD --> AE{"Pre-notification Checks Passed?"}
+
+    AE -->|No| AF["Skip Reminder and Record Reason"]
+    AF --> N
+
+    AE -->|Yes| AG{"Deadline Overdue?"}
+    AG -->|No| AH["Send Scheduled Reminder"]
+    AH --> AI["Record Notification Result"]
+    AI --> L
+
+    AG -->|Yes| AJ["Send Overdue Escalation to Employee and Manager"]
+    AJ --> AK["Record Escalation"]
+    AK --> L

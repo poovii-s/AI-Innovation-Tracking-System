@@ -1,0 +1,38 @@
+flowchart TD
+    BEAT["Celery Beat Scheduler (Periodic Check)"] --> REDIS[("Redis Task Queue")]
+    REDIS --> WORKER["Celery Notification Worker"]
+    WORKER --> FETCH["Load Active Assignments & Reminder Rules (SQL Server)"]
+
+    FETCH --> CHK_DONE{"1. Innovation Completed?"}
+    CHK_DONE -->|Yes| STOP["Stop & Cancel Pending Reminders"]
+
+    CHK_DONE -->|No| CHK_EXT{"2. Extension Approved or Pending?"}
+    CHK_EXT -->|Yes| HOLD["Adjust or Pause Reminder Schedule"]
+
+    CHK_EXT -->|No| CHK_ASG{"3. Assignment Changed?"}
+    CHK_ASG -->|Yes| RECALC["Recalculate Versioned Schedule"]
+
+    CHK_ASG -->|No| CHK_PROG{"4. Progress Updated for Step?"}
+    CHK_PROG -->|Yes| SKIP_PROG["Skip Progress Reminder & Log"]
+
+    CHK_PROG -->|No| CHK_DUE{"5. Rule Due & Not Sent (Idempotency Check)?"}
+    CHK_DUE -->|No| SKIP_DUP["Skip (Not Due / Already Sent)"]
+
+    CHK_DUE -->|Yes| ROUTE{"Route by Schedule & Channel"}
+    ROUTE -->|Day 1, 3, 8, 14| WA["WhatsApp Business Cloud API"]
+    ROUTE -->|Day 5, 10, 14| EMAIL["SMTP / Email Provider"]
+    ROUTE -->|Day 12| VOICE["Voice Telephony API"]
+    ROUTE -->|Day 15| MGR["Manager Deadline Alert"]
+    ROUTE -->|Day 16| ESC["Overdue Escalation (Employee + Manager)"]
+
+    WA --> LOG["Record Notification_Logs & Delivery Status"]
+    EMAIL --> LOG
+    VOICE --> LOG
+    MGR --> LOG
+    ESC --> ESC_LOG["Record Escalation_Logs"]
+    ESC_LOG --> LOG
+
+    LOG --> RETRY{"Delivery Failed?"}
+    RETRY -->|Yes| RETRY_Q["Re-queue with Same Idempotency Key"]
+    RETRY_Q --> REDIS
+    RETRY -->|No| DONE(["Cycle Complete"])

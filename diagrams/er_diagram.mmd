@@ -1,0 +1,177 @@
+
+erDiagram
+    Roles ||--o{ Employees : assigns
+    Towers o|--o{ Employees : groups
+    Employees ||--o{ Innovations : submits
+    Towers ||--o{ Innovations : classifies
+
+    Innovations ||--o{ Innovation_Assignments : has
+    Employees ||--o{ Innovation_Assignments : assigned_to
+    Employees ||--o{ Innovation_Assignments : assigned_by
+
+    Innovations ||--o{ Innovation_Updates : tracks
+    Employees ||--o{ Innovation_Updates : updates
+
+    Innovations ||--o{ Approval_History : receives
+    Employees ||--o{ Approval_History : reviews
+
+    Innovation_Assignments ||--o{ Deadline_Extension_Requests : has
+    Employees ||--o{ Deadline_Extension_Requests : requests
+    Employees o|--o{ Deadline_Extension_Requests : reviews
+
+    Reminder_Rules o|--o{ Notification_Logs : configures
+    Innovations ||--o{ Notification_Logs : generates
+    Employees ||--o{ Notification_Logs : receives
+
+    Innovations ||--o{ Escalation_Logs : escalates
+    Employees ||--o{ Escalation_Logs : employee
+    Employees ||--o{ Escalation_Logs : manager
+
+    Innovations ||--o{ Attachments : includes
+    Employees ||--o{ Attachments : uploads
+
+    Employees o|--o{ Audit_Logs : performs
+
+    Roles {
+        int role_id PK
+        nvarchar role_name UK
+        nvarchar description
+    }
+
+    Towers {
+        int tower_id PK
+        nvarchar tower_name UK
+        nvarchar description
+        bit is_active
+    }
+
+    Employees {
+        int employee_id PK
+        varchar employee_code UK
+        nvarchar full_name
+        nvarchar email UK
+        varchar password_hash
+        int role_id FK
+        int tower_id FK
+        varchar phone_number
+        bit is_active
+        datetime2 created_at
+        datetime2 updated_at
+    }
+
+    Innovations {
+        int innovation_id PK
+        nvarchar title
+        nvarchar description
+        nvarchar problem_statement
+        nvarchar proposed_solution
+        nvarchar expected_benefits
+        nvarchar priority
+        int submitted_by FK
+        int tower_id FK
+        nvarchar status
+        datetime2 submitted_at
+        datetime2 updated_at
+    }
+
+    Innovation_Assignments {
+        int assignment_id PK
+        int innovation_id FK
+        int assigned_employee_id FK
+        int assigned_by FK
+        datetime2 assigned_at
+        date target_completion_date
+        nvarchar assignment_status
+    }
+
+    Innovation_Updates {
+        int update_id PK
+        int innovation_id FK
+        int updated_by FK
+        tinyint progress_percentage
+        nvarchar update_description
+        datetime2 updated_at
+    }
+
+    Approval_History {
+        int approval_id PK
+        int innovation_id FK
+        int reviewed_by FK
+        nvarchar decision
+        nvarchar comments
+        datetime2 reviewed_at
+    }
+
+    Deadline_Extension_Requests {
+        int request_id PK
+        int assignment_id FK
+        int requested_by FK
+        date current_deadline
+        date requested_deadline
+        nvarchar reason
+        nvarchar request_status
+        int reviewed_by FK
+        nvarchar review_comments
+        datetime2 requested_at
+        datetime2 reviewed_at
+    }
+
+    Reminder_Rules {
+        int reminder_rule_id PK
+        nvarchar rule_name
+        int day_offset
+        nvarchar channel
+        nvarchar recipient_type
+        bit is_active
+        datetime2 created_at
+        datetime2 updated_at
+    }
+
+    Notification_Logs {
+        bigint notification_id PK
+        int innovation_id FK
+        int reminder_rule_id FK
+        int recipient_id FK
+        nvarchar notification_type
+        nvarchar channel
+        datetime2 scheduled_at
+        datetime2 sent_at
+        nvarchar delivery_status
+        int attempt_number
+        varchar idempotency_key
+        nvarchar provider_reference
+        nvarchar error_message
+    }
+
+    Escalation_Logs {
+        bigint escalation_id PK
+        int innovation_id FK
+        int employee_id FK
+        int manager_id FK
+        nvarchar escalation_level
+        nvarchar escalation_message
+        datetime2 escalated_at
+        nvarchar status
+    }
+
+    Attachments {
+        bigint attachment_id PK
+        int innovation_id FK
+        int uploaded_by FK
+        nvarchar file_name
+        nvarchar storage_path
+        nvarchar content_type
+        bigint file_size_bytes
+        datetime2 uploaded_at
+    }
+
+    Audit_Logs {
+        bigint audit_id PK
+        int actor_employee_id FK
+        nvarchar action
+        nvarchar entity_name
+        nvarchar entity_id
+        nvarchar details
+        varchar ip_address
+        datetime2 created_at
+    }

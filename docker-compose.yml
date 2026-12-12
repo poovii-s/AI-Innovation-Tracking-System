@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./alia_innovation.db
+      - JWT_SECRET_KEY=change-this-secret-in-production-at-least-32-chars
+      - SCHEDULER_INTERVAL_SECONDS=300
+
+  frontend:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    depends_on:
+      - backend

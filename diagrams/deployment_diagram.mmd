@@ -1,0 +1,53 @@
+flowchart TB
+    USER["Users - Browser / Mobile"]
+
+    subgraph CLIENT["Client Layer"]
+        FRONT["React JS Frontend"]
+        BOOT["Bootstrap UI"]
+    end
+
+    subgraph SERVER["Application Server - Proposed"]
+        API["FastAPI Backend"]
+        AUTH["JWT Authentication"]
+        RBAC["Role-Based Access Control"]
+        LOGIC["Business Logic"]
+    end
+
+    subgraph BACKGROUND["Background Processing - Proposed"]
+        REDIS[("Redis Message Queue")]
+        CELERY["Celery Workers"]
+        SCHED["Scheduled Follow-up Tasks"]
+    end
+
+    subgraph DATA["Database Server - Proposed"]
+        ORM["SQLAlchemy"]
+        DB[("Microsoft SQL Server")]
+    end
+
+    subgraph SERVICES["External Services - Proposed"]
+        WA["WhatsApp Business API"]
+        EMAIL["Email Service / SMTP"]
+        VOICE["Voice Telephony API"]
+        AI["Claude API / OpenAI API"]
+    end
+
+    USER --> FRONT
+    FRONT --- BOOT
+    FRONT --> API
+
+    API --> AUTH
+    AUTH --> RBAC
+    RBAC --> LOGIC
+
+    LOGIC --> ORM
+    ORM --> DB
+
+    LOGIC --> REDIS
+    REDIS --> CELERY
+    CELERY --> SCHED
+
+    SCHED --> WA
+    SCHED --> EMAIL
+    SCHED --> VOICE
+
+    LOGIC --> AI

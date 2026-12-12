@@ -1,0 +1,59 @@
+flowchart TB
+    subgraph USERS["System Users"]
+        SA["Super Admin"]
+        IM["Innovation Manager"]
+        TL["Tower Lead"]
+        EMP["Employee"]
+        PM["Project Manager"]
+        MGMT["Management"]
+    end
+
+    subgraph FRONTEND["Presentation Layer"]
+        UI["React JS Web Application"]
+        BOOT["Bootstrap UI"]
+        UI --- BOOT
+    end
+
+    subgraph APP["Application and Security Layer - Proposed"]
+        API["Python FastAPI REST API"]
+        JWT["JWT Authentication"]
+        RBAC["Role-Based Access Control"]
+        BL["Business Logic and Workflow Services"]
+        API --> JWT --> RBAC --> BL
+    end
+
+    subgraph DATA["Data Layer - Proposed"]
+        ORM["SQLAlchemy ORM"]
+        DB[("Microsoft SQL Server")]
+        ORM --> DB
+    end
+
+    subgraph BACKGROUND["Background Processing Layer - Proposed"]
+        SCHED["Celery Beat / Scheduler"]
+        REDIS[("Redis Queue")]
+        WORKER["Celery Workers"]
+        SCHED --> REDIS --> WORKER
+    end
+
+    subgraph INTEGRATIONS["External Integrations - Proposed"]
+        WA["WhatsApp Business Cloud API"]
+        EMAIL["Email SMTP / Provider"]
+        VOICE["Voice Telephony API"]
+        AI["Claude API / OpenAI API - Optional"]
+    end
+
+    SA --> UI
+    IM --> UI
+    TL --> UI
+    EMP --> UI
+    PM --> UI
+    MGMT --> UI
+
+    UI --> API
+    BL --> ORM
+    BL --> REDIS
+    WORKER --> DB
+    WORKER --> WA
+    WORKER --> EMAIL
+    WORKER --> VOICE
+    BL -. "Optional AI features" .-> AI

@@ -1,0 +1,52 @@
+flowchart LR
+    SA["Super Admin"]
+    IM["Innovation Manager"]
+    TL["Tower Lead"]
+    EMP["Employee"]
+    PM["Project Manager"]
+    MGMT["Management"]
+
+    subgraph SYSTEM["AI Innovation Tracking System"]
+        UC1(["Manage Users and Roles"])
+        UC2(["Configure System"])
+        UC3(["View Innovation Activities"])
+        UC4(["Submit Innovation Idea"])
+        UC5(["Review Innovation"])
+        UC6(["Approve or Reject Idea"])
+        UC7(["Request Modifications"])
+        UC8(["Assign Innovation"])
+        UC9(["Update Progress"])
+        UC10(["Track Deadlines"])
+        UC11(["Receive Follow-up Reminders"])
+        UC12(["Submit Completion"])
+        UC13(["Monitor Projects"])
+        UC14(["View Reports"])
+        UC15(["Monitor Overdue Innovations"])
+    end
+
+    SA --> UC1
+    SA --> UC2
+
+    IM --> UC3
+    IM --> UC10
+    IM --> UC14
+    IM --> UC15
+
+    TL --> UC5
+    TL --> UC6
+    TL --> UC7
+    TL --> UC8
+    TL --> UC10
+
+    EMP --> UC4
+    EMP --> UC9
+    EMP --> UC11
+    EMP --> UC12
+
+    PM --> UC10
+    PM --> UC13
+    PM --> UC15
+
+    MGMT --> UC3
+    MGMT --> UC14
+    MGMT --> UC15

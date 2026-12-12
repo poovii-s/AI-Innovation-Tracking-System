@@ -1,0 +1,113 @@
+
+sequenceDiagram
+    autonumber
+    actor Employee
+    participant UI as React Frontend
+    participant API as FastAPI Backend
+    participant Auth as JWT Authentication
+    participant DB as SQL Server Database
+    actor TowerLead
+    actor Manager
+    participant Scheduler as Reminder Scheduler
+    participant Notify as Notification Service
+    participant WP as WhatsApp Provider
+    participant EP as Email Provider
+    participant PP as Phone Provider
+
+    Employee->>UI: Login
+    UI->>API: Send Login Request
+    API->>Auth: Validate Credentials
+    Auth-->>API: Authentication Result
+    API-->>UI: Login Response
+
+    Employee->>UI: Submit Innovation Idea
+    UI->>API: Submit Innovation Details
+    API->>DB: Save Innovation
+    DB-->>API: Confirmation
+    API-->>UI: Submission Successful
+
+    TowerLead->>UI: Review Innovation
+    UI->>API: Request Innovation Details
+    API->>DB: Fetch Innovation
+    DB-->>API: Innovation Details
+    API-->>UI: Display Innovation
+
+    TowerLead->>UI: Submit Approval Decision
+    UI->>API: Send Approval Decision
+    API->>DB: Save Approval History
+    API->>DB: Update Innovation Status
+    DB-->>API: Confirmation
+
+    alt Innovation Rejected
+        API-->>UI: Rejection Status
+        UI-->>Employee: Display Rejection
+    else Modification Requested
+        API-->>UI: Modification Request
+        UI-->>Employee: Request Changes
+        Employee->>UI: Resubmit Modified Idea
+        UI->>API: Submit Updated Details
+        API->>DB: Update Innovation
+    else Innovation Approved
+        API-->>UI: Approval Confirmation
+        Manager->>UI: Select Employee or Team
+        Manager->>UI: Set Target Completion Date
+        UI->>API: Submit Assignment Details
+        API->>DB: Save Assignment
+        DB-->>API: Assignment Confirmation
+        API->>Scheduler: Schedule Follow-up Tasks
+        API-->>UI: Assignment Successful
+        UI-->>Employee: Display Assignment Details
+    end
+
+    loop Scheduled Reminder Checks
+        Scheduler->>DB: Check Status, Progress, Deadline and Notification History
+        DB-->>Scheduler: Return Validation Results
+        alt Notification Due
+            Scheduler->>Notify: Trigger Scheduled Notification
+            alt WhatsApp Reminder
+                Notify->>WP: Send WhatsApp Message
+                WP-->>Notify: Delivery Result
+            else Email Reminder
+                Notify->>EP: Send Email
+                EP-->>Notify: Delivery Result
+            else Phone Reminder
+                Notify->>PP: Initiate Phone Call
+                PP-->>Notify: Call Result
+            end
+            Notify->>DB: Save Notification Log
+        else Innovation Completed
+            Scheduler->>DB: Stop Pending Reminders
+        end
+    end
+
+    Employee->>UI: Submit Progress Update
+    UI->>API: Send Progress Details
+    API->>DB: Save Progress Update
+    DB-->>API: Confirmation
+    API-->>UI: Progress Updated
+
+    opt Innovation Becomes Overdue
+        Scheduler->>Notify: Trigger Overdue Escalation
+        Notify-->>Employee: Overdue Notification
+        Notify-->>Manager: Manager Escalation Alert
+        Notify->>DB: Save Escalation and Notification Logs
+    end
+
+    Employee->>UI: Submit Completion for Review
+    UI->>API: Send Completion Details
+    API->>DB: Save Completion Submission
+    DB-->>API: Confirmation
+    API-->>UI: Completion Submitted
+
+    Manager->>UI: Review Completed Innovation
+    UI->>API: Submit Final Review Decision
+
+    alt Final Review Approved
+        API->>DB: Mark Innovation as Completed
+        API->>DB: Stop Pending Reminders
+        API-->>UI: Completion Confirmed
+    else Further Changes Required
+        API->>DB: Update Status for Rework
+        API-->>UI: Changes Requested
+        UI-->>Employee: Display Review Feedback
+    end

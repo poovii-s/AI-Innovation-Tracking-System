@@ -1,0 +1,53 @@
+
+sequenceDiagram
+    autonumber
+    participant S as Background Scheduler
+    participant DB as Database
+    participant NS as Notification Service
+    participant WP as WhatsApp Provider
+    participant EP as Email Provider
+    participant PP as Phone Provider
+    participant E as Employee
+    participant M as Manager
+
+    S->>DB: Fetch assigned pending innovations
+    DB-->>S: Innovation and assignment details
+
+    S->>DB: Check completion, progress, deadline extension, assignment changes and notification history
+    DB-->>S: Validation results
+
+    alt Innovation already completed
+        S->>DB: Stop all pending reminders
+    else Extension pending or approved
+        S->>DB: Update reminder monitoring schedule
+    else Assignment changed
+        S->>DB: Recheck assignment and reminder schedule
+    else Notification already sent
+        S->>DB: Skip duplicate notification
+    else Notification is due
+        S->>NS: Trigger scheduled notification
+
+        alt Day 1, 3 or 8
+            NS->>WP: Send WhatsApp reminder
+            WP-->>NS: Delivery result
+        else Day 5 or 10
+            NS->>EP: Send email reminder
+            EP-->>NS: Delivery result
+        else Day 12
+            NS->>PP: Initiate automated phone call
+            PP-->>NS: Call result
+        else Day 14
+            NS->>WP: Send final WhatsApp reminder
+            WP-->>NS: Delivery result
+            NS->>EP: Send final email reminder
+            EP-->>NS: Delivery result
+        else Day 15
+            NS->>M: Send deadline alert
+        else Day 16
+            NS->>E: Send overdue notification
+            NS->>M: Send overdue escalation alert
+        end
+
+        NS->>DB: Record notification channel, recipient and delivery result
+        DB-->>NS: Notification history saved
+    end

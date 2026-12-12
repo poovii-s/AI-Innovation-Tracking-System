@@ -1,0 +1,15 @@
+
+flowchart TD
+    A([Start]) --> B[Receive Approved Innovation]
+    B --> C[Manager Opens Assignment]
+    C --> D[Select Employee or Team]
+    D --> E[Define Target Completion Date]
+    E --> F{Assignment Details Valid?}
+
+    F -->|No| G[Correct Assignment Details]
+    G --> D
+
+    F -->|Yes| H[Confirm Assignment]
+    H --> I[Save Assignment Details]
+    I --> J[Notify Assigned Employee]
+    J --> K([Assignment Completed])
